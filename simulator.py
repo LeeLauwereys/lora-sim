@@ -28,12 +28,12 @@ st.session_state.experimentele_modus = st.toggle(
 
 experimenteel = st.session_state.experimentele_modus
 
-if experimenteel:
-    st.warning(
-        "Experimentele modus actief: sommige instellingen vallen buiten "
-        "de standaard LoRa-specificaties en worden niet noodzakelijk door "
-        "bestaande LoRa-transceivers ondersteund."
-    )
+# if experimenteel:
+#     st.warning(
+#         "Experimentele modus actief: sommige instellingen vallen buiten "
+#         "de standaard LoRa-specificaties en worden niet noodzakelijk door "
+#         "bestaande LoRa-transceivers ondersteund."
+#     )
 
 
 # constanten
@@ -276,13 +276,13 @@ with rechts:
     # Daarom gebruiken we voorlopig de dichtstbijzijnde standaard SF
     # voor de PER-berekening. De airtime wordt wel met de gekozen SF berekend.
     sf_drempel = min(max(sf, 7), 12)
-
-    if experimenteel and sf != sf_drempel:
-        st.warning(
-            f"Voor de PER-berekening wordt voorlopig SF{sf_drempel} "
-            f"als gevoeligheidsreferentie gebruikt. De PER voor SF{sf} "
-            "is dus geen gevalideerde voorspelling."
-        )
+    
+    # if experimenteel and sf != sf_drempel:
+    #     st.warning(
+    #         f"Voor de PER-berekening wordt voorlopig SF{sf_drempel} "
+    #         f"als gevoeligheidsreferentie gebruikt. De PER voor SF{sf} "
+    #         "is dus geen gevalideerde voorspelling."
+    #     )
 
     per_h = per(pl_h, pl_drempel(p_tx, sf_drempel), sigma)
 
