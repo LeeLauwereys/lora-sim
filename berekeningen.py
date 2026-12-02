@@ -52,8 +52,32 @@ def shadowing(sigma):
 def pathloss(pl_d0, n, d, chi=0.0, d0 = 1.0 ): #G. Callebaut paper
     return pl_d0 + 10 * n * np.log10(d / d0) + chi
 
-RSS_MIN = {7: -123, 8: -126, 9: -129, 10: -132, 11: -133, 12: -136} #G. Callebaut paper tabel 1
+#RSS_MIN = {7: -123, 8: -126, 9: -129, 10: -132, 11: -133, 12: -136} #G. Callebaut paper tabel 1
+# Minimale ontvangergevoeligheid [dBm]
+# SF7-SF12: gemeten waarden uit G. Callebaut paper, tabel 1.
+# SF1-SF6 en SF13-SF15: FICTIEVE waarden voor experimentele simulaties!
+# Deze waarden zijn niet gebaseerd op datasheetmetingen.
 
+#nieuwe aanpassing om atypische lora sf instellingen te testen
+RSS_MIN = {
+    1: -105,   # FICTIEF
+    2: -108,   # FICTIEF
+    3: -111,   # FICTIEF
+    4: -114,   # FICTIEF
+    5: -117,   # FICTIEF
+    6: -120,   # FICTIEF
+
+    7: -123,   # G. Callebaut
+    8: -126,   # G. Callebaut
+    9: -129,   # G. Callebaut
+    10: -132,  # G. Callebaut
+    11: -133,  # G. Callebaut
+    12: -136,  # G. Callebaut
+
+    13: -139,  # FICTIEF
+    14: -142,  # FICTIEF
+    15: -145,  # FICTIEF
+}
 
 def pl_drempel(p_tx, sf):
     return p_tx - RSS_MIN[sf]          # maximaal path loss dat nog gedemoduleerd wordt
