@@ -1,4 +1,3 @@
-
 import streamlit as st
 from berekeningen import *
 import matplotlib.pyplot as plt
@@ -13,30 +12,7 @@ st.set_page_config(layout="wide")
 st.title("One-time transmission LoRa Sim")
 
 
-# ============================================================
-# EXPERIMENTELE MODUS
-# ============================================================
-
-if "experimentele_modus" not in st.session_state:
-    st.session_state.experimentele_modus = False
-
-st.session_state.experimentele_modus = st.toggle(
-    "Experimentele modus inschakelen",
-    value=st.session_state.experimentele_modus,
-    help="Geeft toegang tot atypische LoRa-instellingen voor onderzoek naar ultralage energiecommunicatie."
-)
-
-experimenteel = st.session_state.experimentele_modus
-
-# if experimenteel:
-#     st.warning(
-#         "Experimentele modus actief: sommige instellingen vallen buiten "
-#         "de standaard LoRa-specificaties en worden niet noodzakelijk door "
-#         "bestaande LoRa-transceivers ondersteund."
-#     )
-
-
-# constanten
+#constanten
 d0 = 1 # Characterization of LoRa Point-to-Point Path-Loss:Measurement Campaigns and Modeling Considering Censored Data (Gilles Callebaut & Liesbet Van der Perre)
 
 
@@ -44,11 +20,10 @@ links, rechts = st.columns([1, 2])
 
 with links:
     st.header("LoRa instellingen")
-
     sf = st.slider(
         "Spreading Factor",     # tijdsduur van een symbool
-        min_value=1 if experimenteel else 7,
-        max_value=15 if experimenteel else 12,
+        min_value=7,
+        max_value=12,
         value=7,
     )
 
@@ -59,22 +34,17 @@ with links:
     #     value=7.8,
     # )
     bb = st.select_slider(
-        "Bandbreedte [kHz]",
-        options=(
-            [0.5, 1, 2, 5, 7.8, 10.4, 15.6, 20.8, 31.25,
-             41.7, 50, 62.5, 100, 125, 200, 250, 400, 500, 1000]
-            if experimenteel
-            else [7.8, 10.4, 15.6, 20.8, 31.25, 41.7, 62.5, 125, 250, 500]
-        ),
-        value=125,
-    )
+    "Bandbreedte [kHz]",
+    options=[7.8, 10.4, 15.6, 20.8, 31.25, 41.7, 62.5, 125, 250, 500], #vaste instelbare keuzes
+    value=125,
+)
 
     st.write("De berekende symbooltijd is:", round (symbooltijd(sf, bb)* 1000, 3), "ms")
 
     n_preamble = st.slider(              #lengte van de preamble is afhankelijk van de gekozen LoRa-chip
         "Preamble lengte",
-        min_value=0,
-        max_value=100 if experimenteel else 20,
+        min_value=0,            
+        max_value=20,
         value=8,
     )
 
@@ -113,8 +83,8 @@ with links:
     else 2 if  CR_keuze == "4/6" 
     else 3 if  CR_keuze == "4/7" 
     else 4)                                     
-
     st.write("Je kiest voor:", CR, "extra redundantiebits")
+
 
     DE_keuze = st.radio(
         "Wil je een DE (low data rate optimization) gebruiken?",
@@ -124,6 +94,7 @@ with links:
     DE = 0 if DE_keuze == "disable DE" else 1 # 
 
     st.write("De aantal payload symbolen (alles behalve de preamble) zijn:", payload_sym(pl, sf, CRC, H, CR, DE) , "symbolen")
+
 
     st.write("De duur van de payload wordt dan", round(payloadduur(payload_sym(pl, sf, CRC, H, CR, DE), symbooltijd(sf, bb))*1000,3) , "ms")
 
@@ -152,7 +123,10 @@ with links:
 
     vermogentransmissie = vermogen_transmissie(spanning, stroom/1000)
 
+
     st.write("Het gebruikt energie voor een transmissie is:", round(energie_transmissie(vermogentransmissie, pakketduur_)*1000, 3), "mJ") 
+
+
 
     energiebudget = st.slider(              #chip afhankelijk
         "Energiebudget [mJ]",  
@@ -177,7 +151,10 @@ with links:
     else:
         st.markdown(":red[Past niet binnen het budget]")
 
+
+
     st.header("Pathloss")
+
 
     p_tx = st.slider("Zendvermogen [dBm]",  #afhankelijk van de chip
                       min_value=-4,
@@ -194,6 +171,7 @@ with links:
     n     = OMGEVING[omgeving]["n"]
     sigma = OMGEVING[omgeving]["sigma"]
 
+
     d = st.slider(
         "Afstand tussen zender en ontvanger [m]",  #dit weglaten voor de grafiek te kunnen maken 
         min_value=1,
@@ -207,6 +185,8 @@ with links:
     rssi = p_ontvangen(p_tx, pl) #P_rx berekenen (P_tx en PL)
     st.write("De RSSI received signal strength indicator (ontvangen vermogen) is:", round(rssi, 3), "dBm")
 
+
+
     temperatuur = st.slider(           #omgevingstemperatuur (later eventueel de temperatuur van de chip toevoegen)
         "Omgevingstemperatuur [K]",
         min_value=233,            
@@ -215,6 +195,12 @@ with links:
     )
 
     st.write("de ruisvloer (noise) is:", round(ruisvloer(bb, temperatuur ),3), "dBm")
+
+
+
+
+
+
 
 
 with rechts:
@@ -258,6 +244,7 @@ with rechts:
 
     max_straal = st.slider("Maximale afstand tot de zender [m]", min_value=100, max_value=2000, value=500, step=50)
 
+
     # raster over het vierkant [-max_straal, max_straal]²
     N = 200
     as_waarden = np.linspace(-max_straal, max_straal, N)
@@ -270,21 +257,7 @@ with rechts:
     pl_h = pathloss(pl_d0, n, r)
     rssi_h = p_ontvangen(p_tx, pl_h)
     snr_h = rssi_h - ruisvloer(bb, temperatuur)
-
-    # Bij experimentele SF-waarden buiten 7-12 bestaat er geen
-    # standaard RSS_MIN-waarde in het klassieke LoRa-model.
-    # Daarom gebruiken we voorlopig de dichtstbijzijnde standaard SF
-    # voor de PER-berekening. De airtime wordt wel met de gekozen SF berekend.
-    sf_drempel = min(max(sf, 7), 12)
-    
-    # if experimenteel and sf != sf_drempel:
-    #     st.warning(
-    #         f"Voor de PER-berekening wordt voorlopig SF{sf_drempel} "
-    #         f"als gevoeligheidsreferentie gebruikt. De PER voor SF{sf} "
-    #         "is dus geen gevalideerde voorspelling."
-    #     )
-
-    per_h = per(pl_h, pl_drempel(p_tx, sf_drempel), sigma)
+    per_h = per(pl_h, pl_drempel(p_tx, sf), sigma)
 
     fig = go.Figure()
 
